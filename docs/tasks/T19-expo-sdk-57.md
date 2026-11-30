@@ -32,11 +32,11 @@ SDK 58까지 가지 않고 **57로 한 단계만** 올린다 (2026-11-30 사용�
 
 ## 완료 조건
 
-- [ ] `npm run verify` 통과
-- [ ] `npx expo install --check` up to date, `npx expo-doctor`에 Hermes 경고 없음
-- [ ] `npx expo prebuild --clean --platform android` 후 Android 개발 빌드가 뜬다. 가능한 만큼 확인: 로그인 화면, 카카오·네이버 로그인, 홈, 산책 시작·위치 추적(백그라운드 포함)·종료, 사진 첨부, 일기 생성·목록, 지도, 공유 카드 이미지 저장, 화면 위·아래 여백(edge-to-edge)
-- [ ] 웹 빌드 `npx expo export --platform web` 통과, 로그인 화면까지 열림
-- [ ] 확인하지 못한 것은 "확인하지 못한 것"에
+- [x] `npm run verify` 통과
+- [x] `npx expo install --check` up to date, `npx expo-doctor`에 Hermes 경고 없음
+- [x] `npx expo prebuild --clean --platform android` 후 Android 개발 빌드가 뜬다. 가능한 만큼 확인: 로그인 화면, 카카오·네이버 로그인, 홈, 산책 시작·위치 추적(백그라운드 포함)·종료, 사진 첨부, 일기 생성·목록, 지도, 공유 카드 이미지 저장, 화면 위·아래 여백(edge-to-edge)
+- [x] 웹 빌드 `npx expo export --platform web` 통과, 로그인 화면까지 열림
+- [x] 확인하지 못한 것은 "확인하지 못한 것"에
 
 ## 하지 말 것
 
@@ -56,7 +56,31 @@ SDK 58까지 가지 않고 **57로 한 단계만** 올린다 (2026-11-30 사용�
 ## 구현 결과 (Cursor가 작성)
 
 - 커밋:
+  - `c8a60b5` chore: Expo SDK 57로 올려 Hermes 메모리 문제를 피한다
+  - 깨지는 변경 대응 커밋, 로컬 플러그인 수정 커밋은 없다 (아래 확인 결과, 고칠 코드가 없었다)
 - 지시서와 달라진 점 (각 항목에 `승인됨`/`미승인` 표시):
+  - `app.json` plugins에 `expo-font`, `expo-image`, `expo-status-bar`, `expo-web-browser`를 옵션 없이 추가했다. `expo install --fix`가 동적 `app.config.ts`에는 플러그인을 자동으로 못 넣고 실패해서, 설치를 끝내려면 필요했다. 옵션이 없으면 font·status-bar·web-browser 플러그인은 설정을 그대로 돌려준다. expo-image는 iOS Podfile에 libdav1d 비활성화를 `false`(패키지 기본값)로 적는다. `미승인`
 - 패키지별 깨지는 변경 확인 결과:
+  - 설치본: `expo@57.0.34`, React Native `0.86.3`, reanimated `4.5.1`, worklets `0.10.1`, gesture-handler `2.32.0`. `npx expo install --check`는 up to date
+  - 공식 SDK 57 changelog: RN 0.86은 0.85와 깨지는 변경이 없도록 만든 릴리스. Hermes V1 메모리 회귀는 57.0.9, 개발 모드 시작 지연은 57.0.17에서 해결
+  - SDK 57 CHANGELOG의 57.x 구간에서 깨지는 변경이 있던 패키지:
+    - `expo-font`: 웹 `Server.resetServerContext()` 제거. 우리 코드는 쓰지 않음
+    - `@expo/ui`: Android `RNHostView`의 `style` 제거, iOS `HStack`·`VStack`의 빈 `spacing`이 0이 아니라 시스템 기본 간격. `src`에서 `@expo/ui`를 import하지 않음
+  - 지시서가 짚은 나머지 패키지(`expo-file-system`, `expo-image-manipulator`, `expo-location`, `expo-task-manager`, `expo-updates`, `expo-image-picker`, `expo-clipboard`, `expo-sharing`, `expo-web-browser`, `expo-symbols`, `expo-glass-effect`)와 `expo-router`, `expo-image`, `expo-linking`, `expo-dev-client`, `expo-constants`, `expo-splash-screen`, `expo-status-bar`, `expo-system-ui`의 57.x CHANGELOG에는 우리 API를 깨는 항목이 없었다. 57.0.0은 대부분 "사용자에게 보이는 변경 없음"
+  - reanimated 4.3→4.5: `AnimatedRef` 측정 API, 내부 feature flag, 레이아웃 애니메이션 프록시 기본 구현이 바뀜. 우리는 `FadeInDown`·`FadeOutDown`·`withTiming`·`useAnimatedStyle`만 쓴다
+  - worklets 0.8→0.10: 깨지는 변경은 C++·번들 모드 내부. `scheduleOnRN`은 유지되고, 그 함수의 오류에 스택이 추가됨
+  - gesture-handler 2.32: RN 0.86 지원. `Gesture`·`GestureDetector`·`GestureHandlerRootView` API 변경 없음
+  - Expo가 관리하지 않는 패키지는 피어가 RN 0.86을 받아 버전을 유지했다. `@react-native-kakao/core`·`user` 2.4.5(`react-native: *`. 최신 3.2.0은 올리지 않음), `react-native-maps` 1.27.2, `react-native-view-shot` 5.1.0, `@react-native-async-storage/async-storage` 2.2.0. 이 세 개는 SDK 57 bundledNativeModules와 같은 버전
+  - 로컬 플러그인: `prebuild --clean --platform android` 결과 `android/build.gradle`의 `allprojects.repositories`에 카카오 Maven이 들어갔고, `local.properties`의 `sdk.dir`도 생성됐다. 플러그인 소스는 수정하지 않음
 - 확인한 것:
+  - 이 작업 셸은 예전 Node 20에 묶여 있었다. 사용자가 맞춰 둔 Node **24.19.0** 바이너리로 설치·빌드했다
+  - `npm run verify` 통과
+  - `npx expo-doctor`: Hermes V1 회귀 검사 통과. 실패한 3개는 이번 범위 밖 — 아이콘 파일이 `.png`인데 내용이 jpg, `app.config.ts`가 `app.json` 값을 안 쓴다는 경고(실제로는 import해서 씀), 프로젝트 의존성의 `eas-cli`
+  - `npx expo export --platform web` 통과. `npx expo serve`로 연 `http://localhost:8082/login`에 카카오·네이버 로그인 버튼이 보였다
+  - Android: `prebuild --clean` 후 Gradle `assembleDebug` 성공(3분 8초). 에뮬레이터 용량 부족으로 첫 설치가 실패해 기존 앱을 지운 뒤 99MB APK 설치에 성공했다. Metro에 연결한 개발 빌드에서 로그인 화면이 떴다. 상태 표시줄·하단 제스처 막대가 본문을 가리지 않았다
+  - 번들 중 경고(동작은 됨, 고치지 않음): `shadow*` 스타일, `props.pointerEvents`. 우리 코드의 그림자 토큰과 일부 `pointerEvents`에서 난다
 - 확인하지 못한 것:
+  - 카카오·네이버 로그인 완료, 홈, 산책 시작·위치 추적(백그라운드 포함)·종료, 사진 첨부, 일기 생성·목록, 지도, 공유 카드 이미지 저장
+  - 실기기. 에뮬레이터는 메모리 부족으로 소프트웨어 렌더링이었다
+  - iOS 빌드
+
