@@ -59,7 +59,7 @@ SDK 58까지 가지 않고 **57로 한 단계만** 올린다 (2026-11-30 사용�
   - `c8a60b5` chore: Expo SDK 57로 올려 Hermes 메모리 문제를 피한다
   - 깨지는 변경 대응 커밋, 로컬 플러그인 수정 커밋은 없다 (아래 확인 결과, 고칠 코드가 없었다)
 - 지시서와 달라진 점 (각 항목에 `승인됨`/`미승인` 표시):
-  - `app.json` plugins에 `expo-font`, `expo-image`, `expo-status-bar`, `expo-web-browser`를 옵션 없이 추가했다. `expo install --fix`가 동적 `app.config.ts`에는 플러그인을 자동으로 못 넣고 실패해서, 설치를 끝내려면 필요했다. 옵션이 없으면 font·status-bar·web-browser 플러그인은 설정을 그대로 돌려준다. expo-image는 iOS Podfile에 libdav1d 비활성화를 `false`(패키지 기본값)로 적는다. `미승인`
+  - `app.json` plugins에 `expo-font`, `expo-image`, `expo-status-bar`, `expo-web-browser`를 옵션 없이 추가했다. `expo install --fix`가 동적 `app.config.ts`에는 플러그인을 자동으로 못 넣고 실패해서, 설치를 끝내려면 필요했다. 옵션이 없으면 font·status-bar·web-browser 플러그인은 설정을 그대로 돌려준다. expo-image는 iOS Podfile에 libdav1d 비활성화를 `false`(패키지 기본값)로 적는다. `승인됨` (2026-11-30 검토 때 사용자 승인: 그대로 둔다)
 - 패키지별 깨지는 변경 확인 결과:
   - 설치본: `expo@57.0.34`, React Native `0.86.3`, reanimated `4.5.1`, worklets `0.10.1`, gesture-handler `2.32.0`. `npx expo install --check`는 up to date
   - 공식 SDK 57 changelog: RN 0.86은 0.85와 깨지는 변경이 없도록 만든 릴리스. Hermes V1 메모리 회귀는 57.0.9, 개발 모드 시작 지연은 57.0.17에서 해결
@@ -84,3 +84,16 @@ SDK 58까지 가지 않고 **57로 한 단계만** 올린다 (2026-11-30 사용�
   - 실기기. 에뮬레이터는 메모리 부족으로 소프트웨어 렌더링이었다
   - iOS 빌드
 
+## 검토 (Claude, 2026-11-30)
+
+결과: **통과.** 수정 지시 없음.
+
+- Claude가 Node 24.19.0으로 직접 다시 확인: `npm run verify` 통과, `npx expo install --check` up to date, `npx expo-doctor`에 Hermes 경고 없음 (남은 3개는 이번 범위 밖: 아이콘 형식, app.json 경고, `eas-cli` 의존성)
+- 설치본 `expo@57.0.34`, `react-native@0.86.3` (메모리 문제 고쳐진 57.0.9 이상)
+- `app.json`에 추가된 플러그인 4개는 실제 설정(`npx expo config`)에 옵션 없이 들어가 동작 변화가 없다. 사용자가 그대로 두기로 했다
+- 코드 변경 없음. Cursor가 확인한 패키지별 깨지는 변경(expo-font 웹 API, @expo/ui)은 우리 코드가 쓰지 않는다
+- 프로젝트 Node 버전: `.nvmrc`에 `24` (사용자가 이 프로젝트만 24로 정함)
+
+배포 전에 꼭 확인할 것 (개발 빌드에서 확인하지 못함): 카카오·네이버 로그인, 산책 시작·백그라운드 위치·종료, 사진 첨부, 일기 생성, 지도, 공유 카드 저장. 실기기에서 확인한 뒤 게시한다 (관리형 게시가 켜져 있어 검토 통과 후에도 게시 전에 멈출 수 있다)
+
+참고 (나중에): 번들 중 `shadow*` 스타일·`props.pointerEvents` 경고. 지금은 동작하지만 RN이 앞으로 없앨 예정인 방식이라, 그림자 토큰(`boxShadow`)과 `pointerEvents`(style로)를 옮기는 정리 작업을 따로 할 수 있다
