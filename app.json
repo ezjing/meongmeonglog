@@ -70,7 +70,11 @@
           "photosPermission": "강아지 프로필 사진과 산책 사진을 등록하기 위해 사진 접근이 필요합니다.",
           "cameraPermission": "강아지 프로필 사진과 산책 사진을 촬영하기 위해 카메라 접근이 필요합니다."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
