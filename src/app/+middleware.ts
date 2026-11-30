@@ -1,5 +1,7 @@
+// 링크 미리보기를 만드는 수집 봇만 고른다. 카톡 앱 안 브라우저도 UA에 "KAKAOTALK"이 들어가므로
+// `kakaotalk`만으로 고르면 사람이 연 화면에 빈 미리보기 HTML이 간다. 카카오 수집 봇은 `kakaotalk-scrap`
 const BOT_PATTERN =
-  /kakaotalk|facebookexternalhit|twitterbot|slackbot|telegrambot|whatsapp|discordbot/i;
+  /kakaotalk-scrap|facebookexternalhit|twitterbot|slackbot|telegrambot|whatsapp|discordbot/i;
 
 export const unstable_settings = {
   matcher: {
