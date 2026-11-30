@@ -37,7 +37,7 @@
 | [T15](T15-multi-dog-diary-photo-once.md) | 여러 마리 일기: 사진은 한 번만 AI에 (장면 설명 저장). T14 다음                                                          | 완료 (배포됨)               | DB + Edge Function + 웹 + OTA               |
 | [T16](T16-native-build.md)               | 다음 네이티브 빌드: `expo-clipboard`, 안 쓰는 네이버 SDK·secure-store 제거, 패키지 버전 맞추기. **새 빌드 전 OTA 금지** | 완료 (배포됨)               | 스토어 빌드                                 |
 | [T17](T17-db-grants.md)                  | 테이블 기본 권한(GRANT)을 마이그레이션에 적기 (운영과 같게, 새 DB에서도 동작)                                           | 완료 (배포됨)               | DB                                          |
-| [T18](T18-diary-thumbnail-small.md)      | 일기 목록 썸네일에 작은 사본(`_small.jpg`) 쓰기, 없으면 원본                                                            | 검토 대기                   | 웹 + OTA                                    |
+| [T18](T18-diary-thumbnail-small.md)      | 일기 목록 썸네일에 작은 사본(`_small.jpg`) 쓰기, 없으면 원본                                                            | 완료                        | 웹 + OTA                                    |
 | [T19](T19-expo-sdk-57.md)                | Expo SDK 57 업그레이드 (Hermes 메모리 문제). Node 22.13 필요. **새 빌드 전 OTA 금지**                                   | 준비됨                      | 스토어 빌드 + 웹                            |
 
 상태: `준비됨` → `진행 중` → `검토 대기` → `완료`. Cursor는 시작할 때와 끝낼 때 이 표의 상태를 바꾼다.
