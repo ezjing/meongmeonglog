@@ -4,6 +4,7 @@ import { supabase, isSupabaseConfigured } from '@/shared/api/supabase';
 import { AppError } from '@/shared/lib/AppError';
 
 import { getWalkDogIds, toWalkPhoto, toWalkSession } from '../lib/walkMappers';
+import { walkPhotoSmallStoragePath } from '../lib/walkPhotoUrl';
 import type {
   ActiveDogWalk,
   WalkEvent,
@@ -441,9 +442,13 @@ export async function uploadWalkPhotos(walkId: string, uris: string[]): Promise<
   // 원본과 Groq용 사본을 같이 올린다. 사본 실패는 무시하고 원본 주소만 저장한다
   const publicUrls = await Promise.all(
     uris.map(async (uri, i) => {
+      const originalPath = `${ownerId}/${walkId}/${i}.jpg`;
+      const smallPath = walkPhotoSmallStoragePath(originalPath);
       const [url] = await Promise.all([
-        uploadStorageImage('walk-photos', `${ownerId}/${walkId}/${i}.jpg`, uri),
-        uploadWalkPhotoSmallCopy(`${ownerId}/${walkId}/${i}_small.jpg`, uri).catch(() => undefined),
+        uploadStorageImage('walk-photos', originalPath, uri),
+        smallPath
+          ? uploadWalkPhotoSmallCopy(smallPath, uri).catch(() => undefined)
+          : Promise.resolve(undefined),
       ]);
       return url;
     }),

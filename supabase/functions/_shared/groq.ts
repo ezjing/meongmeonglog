@@ -82,7 +82,10 @@ function readTotalSize(response: Response): number | null {
   return null;
 }
 
-/** 원본 `0.jpg`에 대응하는 Groq용 사본 주소. `.jpg`가 아니면 null */
+/**
+ * 원본 `0.jpg`에 대응하는 Groq용 사본 주소. `.jpg`가 아니면 null.
+ * 앱 `src/entities/walk/lib/walkPhotoUrl.ts`의 `walkPhotoSmallUrl()`과 서로 같은 이름 규칙.
+ */
 function smallJpegUrl(imageUrl: string): string | null {
   const match = imageUrl.match(/^(.*?)(\.jpg)(\?.*)?$/i);
   if (!match || match[1].endsWith('_small')) return null;
